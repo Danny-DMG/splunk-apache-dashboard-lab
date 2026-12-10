@@ -1,0 +1,4 @@
+index=apache_lab sourcetype=access_combined
+| stats count AS Requests BY uri_path
+| sort 5 - Requests
+| table uri_path Requests

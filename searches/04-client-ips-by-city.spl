@@ -1,0 +1,5 @@
+index=apache_lab sourcetype=access_combined
+| dedup clientip
+| iplocation clientip
+| where isnotnull(lat) AND isnotnull(lon)
+| geostats latfield=lat longfield=lon count AS unique_client_ips

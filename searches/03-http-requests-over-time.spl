@@ -1,0 +1,2 @@
+index=apache_lab sourcetype=access_combined
+| timechart span=5s fixedrange=false count AS Requests

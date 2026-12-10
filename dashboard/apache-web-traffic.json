@@ -1,0 +1,254 @@
+{
+    "title": "Apache Web Traffic",
+    "description": "Explore Apache access logs by user agent, requested path, traffic volume over time, and client IP geolocation.",
+    "inputs": {
+        "input_global_trp": {
+            "options": {
+                "defaultValue": "rt,rt",
+                "token": "global_time"
+            },
+            "title": "Global Time Range",
+            "type": "input.timerange"
+        }
+    },
+    "defaults": {
+        "dataSources": {
+            "ds.search": {
+                "options": {
+                    "queryParameters": {
+                        "earliest": "$global_time.earliest$",
+                        "latest": "$global_time.latest$"
+                    }
+                }
+            },
+            "ds.spl2": {
+                "options": {
+                    "queryParameters": {
+                        "earliest": "$global_time.earliest$",
+                        "latest": "$global_time.latest$"
+                    }
+                }
+            }
+        },
+        "visualizations": {
+            "global": {
+                "showProgressBar": true
+            }
+        }
+    },
+    "visualizations": {
+        "viz_Azz5Xnor": {
+            "context": {
+                "dataColorsEditorConfig": [
+                    {
+                        "to": 20,
+                        "value": "#D41F1F"
+                    },
+                    {
+                        "from": 20,
+                        "to": 40,
+                        "value": "#D94E17"
+                    },
+                    {
+                        "from": 40,
+                        "to": 60,
+                        "value": "#CBA700"
+                    },
+                    {
+                        "from": 60,
+                        "to": 80,
+                        "value": "#669922"
+                    },
+                    {
+                        "from": 80,
+                        "value": "#118832"
+                    }
+                ]
+            },
+            "dataSources": {
+                "primary": "ds_uKllM9dk"
+            },
+            "options": {
+                "center": [
+                    37.43780284169145,
+                    20.143555057694243
+                ],
+                "layers": [
+                    {
+                        "dataColors": "> dataValues | rangeValue(dataColorsEditorConfig)",
+                        "seriesColors": [
+                            "#7B56DB",
+                            "#009CEB",
+                            "#00CDAF",
+                            "#DD9900",
+                            "#FF677B",
+                            "#CB2196",
+                            "#813193",
+                            "#0051B5",
+                            "#008C80",
+                            "#99B100",
+                            "#FFA476",
+                            "#FF6ACE",
+                            "#AE8CFF",
+                            "#00689D",
+                            "#00490A",
+                            "#465D00",
+                            "#9D6300",
+                            "#F6540B",
+                            "#FF969E",
+                            "#E47BFE"
+                        ]
+                    }
+                ],
+                "zoom": 1.9922195644041298
+            },
+            "title": "Client IPs by City",
+            "type": "splunk.map"
+        },
+        "viz_Ywehxtmk": {
+            "dataSources": {
+                "primary": "ds_pVEUb1kP"
+            },
+            "title": "Top User Agents",
+            "type": "splunk.table"
+        },
+        "viz_bwbwjIvx": {
+            "dataSources": {
+                "primary": "ds_RTd5Rszh"
+            },
+            "options": {
+                "backgroundColor": "#20262E",
+                "seriesColors": [
+                    "#2DD4BF",
+                    "#009CEB",
+                    "#00CDAF",
+                    "#DD9900",
+                    "#FF677B",
+                    "#CB2196",
+                    "#813193",
+                    "#0051B5",
+                    "#008C80",
+                    "#99B100",
+                    "#FFA476",
+                    "#FF6ACE",
+                    "#AE8CFF",
+                    "#00689D",
+                    "#00490A",
+                    "#465D00",
+                    "#9D6300",
+                    "#F6540B",
+                    "#FF969E",
+                    "#E47BFE"
+                ]
+            },
+            "title": "HTTP Requests Over Time",
+            "type": "splunk.area"
+        },
+        "viz_oupVvqlL": {
+            "dataSources": {
+                "primary": "ds_zm1f4dXa"
+            },
+            "options": {
+                "backgroundColor": "#20262E"
+            },
+            "title": "Requests by URI Path",
+            "type": "splunk.pie"
+        }
+    },
+    "dataSources": {
+        "ds_RTd5Rszh": {
+            "name": "Search_3",
+            "options": {
+                "query": "index=apache_lab sourcetype=access_combined\n| timechart span=5s fixedrange=false count AS Requests"
+            },
+            "type": "ds.search"
+        },
+        "ds_pVEUb1kP": {
+            "name": "Search_1",
+            "options": {
+                "query": "index=apache_lab sourcetype=access_combined\n| top limit=5 useragent\n| eval percent=round(percent, 2)\n| table useragent count percent\n| rename useragent AS \"User Agent\", count AS \"Requests\", percent AS \"Share (%)\""
+            },
+            "type": "ds.search"
+        },
+        "ds_uKllM9dk": {
+            "name": "Search_4",
+            "options": {
+                "query": "index=apache_lab sourcetype=access_combined\n| dedup clientip\n| iplocation clientip\n| where isnotnull(lat) AND isnotnull(lon)\n| geostats latfield=lat longfield=lon count AS unique_client_ips"
+            },
+            "type": "ds.search"
+        },
+        "ds_zm1f4dXa": {
+            "name": "Search_2",
+            "options": {
+                "query": "index=apache_lab sourcetype=access_combined\n| stats count AS Requests BY uri_path\n| sort 5 - Requests\n| table uri_path Requests"
+            },
+            "type": "ds.search"
+        }
+    },
+    "layout": {
+        "globalInputs": [
+            "input_global_trp"
+        ],
+        "layoutDefinitions": {
+            "layout_1": {
+                "options": {
+                    "backgroundColor": "#20262e",
+                    "height": 960,
+                    "width": 1440
+                },
+                "structure": [
+                    {
+                        "item": "viz_Ywehxtmk",
+                        "position": {
+                            "h": 437,
+                            "w": 873,
+                            "x": 0,
+                            "y": 0
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_oupVvqlL",
+                        "position": {
+                            "h": 437,
+                            "w": 567,
+                            "x": 873,
+                            "y": 0
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_bwbwjIvx",
+                        "position": {
+                            "h": 354,
+                            "w": 1440,
+                            "x": 0,
+                            "y": 437
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_Azz5Xnor",
+                        "position": {
+                            "h": 333,
+                            "w": 1440,
+                            "x": 0,
+                            "y": 791
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "grid"
+            }
+        },
+        "options": {},
+        "tabs": {
+            "items": [
+                {
+                    "label": "Traffic Overview",
+                    "layoutId": "layout_1"
+                }
+            ]
+        }
+    }
+}

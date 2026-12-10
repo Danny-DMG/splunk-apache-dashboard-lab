@@ -1,0 +1,5 @@
+index=apache_lab sourcetype=access_combined
+| top limit=5 useragent
+| eval percent=round(percent, 2)
+| table useragent count percent
+| rename useragent AS "User Agent", count AS "Requests", percent AS "Share (%)"
